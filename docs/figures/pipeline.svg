@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="760" viewBox="0 0 1560 760"
+     role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">C-MET-PT 动态情感生成方案</title>
+  <desc id="desc">单张图片提供运动模板。驱动语音同时控制 PC-Talk LAC 的六个唇点和情感分支。冻结的 emotion2vec 特征按时间对齐，由 Temporal C-MET 预测形变。按帧尺度归一化后将形变叠加到 LAC 后的模板，由 LivePortrait 渲染。EMC 差分伪标签和真实视频运动仅用于候选训练监督。</desc>
+  <defs>
+    <style>
+      text { font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; fill:#112d46 }
+      .title { font-size:38px; font-weight:700 }
+      .name { font-size:29px; font-weight:700 }
+      .note { font-size:24px; fill:#425c72 }
+      .key { font-size:23px; font-weight:600 }
+      .card { fill:#fff; stroke:#cddbe6; stroke-width:2 }
+      .route { fill:none; stroke:#49637b; stroke-width:3.5; stroke-linejoin:round; stroke-linecap:round; marker-end:url(#arrow) }
+      .training { fill:none; stroke:#ac5f10; stroke-width:3.5; stroke-dasharray:9 10; stroke-linecap:round; marker-end:url(#train-arrow) }
+    </style>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="17" markerHeight="16" refX="15" refY="8" orient="auto">
+      <path d="M1 1 16 8 1 15Z" fill="#49637b"/>
+    </marker>
+    <marker id="train-arrow" markerUnits="userSpaceOnUse" markerWidth="17" markerHeight="16" refX="15" refY="8" orient="auto">
+      <path d="M1 1 16 8 1 15Z" fill="#ac5f10"/>
+    </marker>
+    <g id="portrait">
+      <rect x="-39" y="-39" width="78" height="78" rx="15" fill="#dceaf9"/>
+      <path d="M-30 39Q-28 21-9 19V12H9V19Q28 21 30 39Z" fill="#396ab6"/>
+      <path d="M-19-11Q-22-32 0-32T19-11V0Q19 14 0 20Q-19 14-19 0Z" fill="#f3c6ab"/>
+      <path d="M-20-1Q-27-32-4-32Q17-36 21-20Q24-10 19-1L15-13Q5-15-1-22Q-4-14-16-11Z" fill="#173c5a"/>
+      <path d="M-8-4v2M8-4v2" fill="none" stroke="#173c5a" stroke-width="3.5" stroke-linecap="round"/>
+    </g>
+  </defs>
+
+  <rect width="1560" height="760" fill="#f7fafc"/>
+  <g id="heading">
+    <text x="44" y="69" class="title">C-MET-PT · 动态情感生成</text>
+    <rect x="512" y="29" width="180" height="52" rx="26" fill="#e0edf6"/>
+    <text x="602" y="63" text-anchor="middle" class="key" style="fill:#285273">待验证方案</text>
+    <path d="M1134 55h56" class="route"/>
+    <text x="1207" y="63" class="note">推理路径</text>
+    <path d="M1350 55h53" class="training"/>
+    <text x="1419" y="63" class="note">仅训练时</text>
+  </g>
+
+  <!-- Solid links carry inputs or predicted motion. Both branches share a waveform. -->
+  <g id="inference">
+    <path class="route" d="M260 205H326"/>
+    <path class="route" d="M623 205H690"/>
+    <path class="route" d="M260 489H326"/>
+    <path class="route" d="M293 489V363Q293 347 309 347H820Q836 347 836 331V282"/>
+    <circle cx="293" cy="489" r="6.5" fill="#49637b"/>
+    <rect x="428" y="320" width="243" height="53" rx="26.5" fill="#e8f0fa"/>
+    <text x="549" y="355" class="note" text-anchor="middle" style="fill:#22588f">PC-Talk 音频编码</text>
+    <path class="route" d="M623 489H690"/>
+    <path class="route" d="M982 205H1001Q1018 205 1018 222V292Q1018 309 1035 309H1055"/>
+    <path class="route" d="M982 489H1001Q1018 489 1018 472V402Q1018 385 1035 385H1055"/>
+    <path class="route" d="M1257 347H1310"/>
+  </g>
+
+  <g id="inputs" text-anchor="middle">
+    <rect class="card" x="44" y="128" width="216" height="154" rx="20"/>
+    <use href="#portrait" x="152" y="182"/>
+    <path d="M147 190h10" stroke="#9e554a" stroke-width="2.8" stroke-linecap="round"/>
+    <text class="name" x="152" y="260">单张人像</text>
+    <rect class="card" x="44" y="412" width="216" height="154" rx="20"/>
+    <path d="M80 462v8m9-17v26m9-33v40m9-30v20m9-40v60m9-49v38m9-29v20m9-17v14m9-28v42m9-56v70m9-55v40m9-32v24m9-32v40m9-46v52m9-43v34m9-27v20m9-14v8"
+          stroke="#127b72" stroke-width="5.5" stroke-linecap="round"/>
+    <text class="name" x="152" y="544">驱动语音</text>
+  </g>
+
+  <g id="lip-motion" text-anchor="middle">
+    <rect class="card" x="326" y="128" width="297" height="154" rx="20"/>
+    <text class="name" x="475" y="197">基础运动模板</text>
+    <text class="note" x="475" y="238">延展至音频时长</text>
+    <rect x="690" y="128" width="292" height="154" rx="20" fill="#e6f0ff" stroke="#8ab4ef" stroke-width="2"/>
+    <text class="name" x="836" y="197" style="fill:#174b91">PC-Talk LAC</text>
+    <text class="note" x="836" y="238" style="fill:#245487">替换 6 个唇部点</text>
+  </g>
+
+  <g id="emotion-motion" text-anchor="middle">
+    <rect class="card" x="326" y="412" width="297" height="154" rx="20"/>
+    <text class="name" x="475" y="481">emotion2vec</text>
+    <text class="note" x="475" y="522">冻结编码器 · 时间对齐</text>
+    <rect x="690" y="412" width="292" height="154" rx="20" fill="#07685f"/>
+    <text class="name" x="836" y="481" style="fill:#fff">Temporal C-MET</text>
+    <text class="note" x="836" y="522" style="fill:#d8fff3">预测形变 [T, 21, 3]</text>
+  </g>
+
+  <g id="fusion" text-anchor="middle">
+    <rect x="1055" y="234" width="202" height="226" rx="20" fill="#163753"/>
+    <circle cx="1156" cy="285" r="25" fill="#325771"/>
+    <path d="M1144 285h24m-12-12v24" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <text class="name" x="1156" y="353" style="fill:#fff">形变融合</text>
+    <text class="note" x="1156" y="395" style="fill:#dbebfa">按帧尺度</text>
+    <text class="note" x="1156" y="430" style="fill:#dbebfa">归一化后叠加</text>
+    <rect class="card" x="1310" y="234" width="206" height="226" rx="20"/>
+    <rect x="1387" y="267" width="78" height="78" rx="15" fill="#9bb9df"/>
+    <rect x="1380" y="274" width="78" height="78" rx="15" fill="#fff"/>
+    <use href="#portrait" x="1410" y="321"/>
+    <path d="M1402 327q8 7 16 0q-8 19-16 0" fill="#ab5048"/>
+    <text class="name" x="1413" y="398" style="font-size:27px">LivePortrait</text>
+    <text class="note" x="1413" y="433">渲染人脸视频</text>
+  </g>
+
+  <g id="visual-supervision">
+    <path d="M836 631V569" class="training"/>
+    <rect x="44" y="631" width="938" height="89" rx="18" fill="#fff4e0" stroke="#e0b877" stroke-width="2" stroke-dasharray="9 8"/>
+    <text class="key" x="76" y="684" style="fill:#904909">候选视觉监督</text>
+    <path d="M253 655v41" stroke="#dbb376" stroke-width="2"/>
+    <text class="note" x="285" y="684" style="fill:#774518">EMC 情感与中性预测的差分伪标签，或真实视频运动</text>
+    <text class="note" x="1056" y="666">推理仅需一张人像和一段语音</text>
+    <text class="note" x="1056" y="703">融合时不重复叠加 LAC 唇部运动</text>
+  </g>
+</svg>
