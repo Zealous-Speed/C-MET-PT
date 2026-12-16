@@ -1,6 +1,6 @@
 # C-MET-PT · 语音驱动的动态情感人脸生成
 
-[**拉式看板**](https://github.com/Zealous-Speed/C-MET-PT/issues/19)　·　[任务依赖图](docs/roadmap.md)　·　[里程碑](https://github.com/Zealous-Speed/C-MET-PT/milestones)　·　[三人协作规则](CONTRIBUTING.md)　·　[实验依据](docs/baseline.md)
+[**自动拉式看板**](https://github.com/Zealous-Speed/C-MET-PT/issues/19)　·　[GitHub Projects](https://github.com/users/Zealous-Speed/projects/1/views/1)　·　[任务依赖图](docs/roadmap.md)　·　[里程碑](https://github.com/Zealous-Speed/C-MET-PT/milestones)　·　[三人协作规则](CONTRIBUTING.md)　·　[实验依据](docs/baseline.md)
 
 给定**一张人像和一段语音**，让生成视频中的人物保持身份和口型同步，同时让表情随这段语音的情绪变化。我们要检验的是，直接学习音频到面部运动的跨模态映射，能否比预测情感权重或普通时序回归更好地还原情感变化。
 
@@ -19,6 +19,8 @@
 ## 三个人如何开始
 
 打开[实时看板](https://github.com/Zealous-Speed/C-MET-PT/issues/19)，在“可领取”列选一张卡，指派自己并把流程标签改为 `flow:doing`。**只有全部前置卡通过验收，后续工作才可领取。** 不按编号排队，没有固定的个人分工或卡数上限。
+
+公开看板从 Issue 和前置关系自动计算状态，领取时以它为准。拥有项目权限的成员还可使用 [Projects 拖拽视图](https://github.com/users/Zealous-Speed/projects/1/views/1)。拖动卡片不会自动改写 Issue 标签。
 
 | 首轮可并行任务 | 可以交付什么 | 解锁方向 |
 | --- | --- | --- |

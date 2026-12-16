@@ -22,6 +22,10 @@
 
 看板根据内容计算列，不会改写卡片标签或阻止 GitHub 上的手动操作。若上游重新打开，应暂停相关下游工作，核实后再恢复。请勿仅为推进看板移除依赖。
 
+## 使用 GitHub Projects
+
+[原生项目](https://github.com/users/Zealous-Speed/projects/1/views/1)保留手动拖拽视图，项目访问权限与仓库权限分开。使用时先更新 Issue，再按 #19 的结果移动卡片。待依赖与待整理对应 Backlog，可领取对应 Ready，进行中对应 In progress，待复核对应 In review，已完成对应 Done。新任务需要单独加入项目。项目状态与 Issue 标签不做双向同步。
+
 ## 增加或调整任务
 
 使用[研究任务模板](https://github.com/Zealous-Speed/C-MET-PT/issues/new?template=research.yml)，在正文的“前置任务”字段填写本仓库的 `#1、#2` 或“无”，并用 Relationships 添加相同的原生依赖。拆分时分清每张卡的交付物，避免循环。无前置的新卡在确认可执行后改为 `flow:ready`。
