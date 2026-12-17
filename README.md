@@ -1,18 +1,31 @@
 # C-MET-PT · 语音驱动的动态情感人脸生成
 
-[**自动拉式看板**](https://github.com/Zealous-Speed/C-MET-PT/issues/19)　·　[GitHub Projects](https://github.com/users/Zealous-Speed/projects/1/views/1)　·　[任务依赖图](docs/roadmap.md)　·　[里程碑](https://github.com/Zealous-Speed/C-MET-PT/milestones)　·　[三人协作规则](CONTRIBUTING.md)　·　[实验依据](docs/baseline.md)
+[**Pipeline 技术路线**](#pipeline)　·　[**自动拉式看板**](https://github.com/Zealous-Speed/C-MET-PT/issues/19)　·　[GitHub Projects](https://github.com/users/Zealous-Speed/projects/1/views/1)　·　[任务依赖图](docs/roadmap.md)　·　[里程碑](https://github.com/Zealous-Speed/C-MET-PT/milestones)　·　[三人协作规则](CONTRIBUTING.md)　·　[实验依据](docs/baseline.md)
 
 给定**一张人像和一段语音**，让生成视频中的人物保持身份和口型同步，同时让表情随这段语音的情绪变化。我们要检验的是，直接学习音频到面部运动的跨模态映射，能否比预测情感权重或普通时序回归更好地还原情感变化。
 
 **当前阶段**　已复现上游推理并定位候选情感形变。下一步验证差分回放、动态曲线和运动解耦。仓库目前包含研究设计、实验依据与协作工具，Temporal C-MET 的训练和端到端推理待实现。
 
-## 技术路线
+<a name="技术路线"></a>
 
-[![C-MET-PT 方法图。Audio 从语音预测情感，Lip 从同一语音预测口型，Video 从人像提取运动模板和外观，融合后由 LivePortrait 渲染。底部虚线框仅用于训练。](docs/figures/pipeline.png)](docs/figures/pipeline.png)
+## Pipeline
+
+同一段语音分别驱动 **Audio** 的情感预测和 **Lip** 的口型预测。**Video** 从人像提取运动模板和外观。三条分支在关键点空间融合，再由 LivePortrait 逐帧渲染。
+
+[![C-MET-PT 三分支架构与训练监督。各分支的输入、输出与融合方式见下表。](docs/figures/pipeline.png?v=f4a8edb)](docs/figures/pipeline.png)
 
 **图 1　C-MET-PT 的拟议架构。** 实线表示推理数据流，红色虚线表示训练监督。雪花和火焰分别标记计划冻结与训练的模块。图中波形、关键点和人像均为示意，张量形状来自默认配置与设计推导。
 
 [中文 PNG](docs/figures/pipeline.png) · [中文 SVG](docs/figures/pipeline.svg) · [English PNG](docs/figures/pipeline-en.png) · [English SVG](docs/figures/pipeline-en.svg) · [公式与源码接口](temporal_cmet_pctalk_research/technical_pipeline.md)
+
+<details>
+<summary>展开英文版架构图 · View the pipeline in English</summary>
+
+[![Audio predicts emotion offsets and Lip predicts articulation from the same speech. Video extracts motion and appearance from a portrait. LivePortrait renders the fused motion.](docs/figures/pipeline-en.png?v=f4a8edb)](docs/figures/pipeline-en.png)
+
+**Figure 1. Proposed C-MET-PT architecture.** Solid arrows show inference. Dashed red arrows indicate training supervision. Snowflakes and flames mark modules planned for freezing and training, respectively.
+
+</details>
 
 | 分支 | 输入与处理 | 输出与去向 |
 | --- | --- | --- |
