@@ -10,32 +10,32 @@
 
 ## Pipeline
 
-同一段语音分别驱动 **Audio** 的情感预测和 **Lip** 的口型预测。**Video** 从人像提取运动模板和外观。三条分支在关键点空间融合，再由 LivePortrait 逐帧渲染。
+**优先验证时序跨模态情感迁移。** 先固定口型、渲染器和分区权重，检验训练时对齐语音与面部运动能否让表情更准确地跟随语音变化。若情感运动干扰发音，再单独验证自适应分区融合。
 
-[![C-MET-PT 三分支架构与训练监督。各分支的输入、输出与融合方式见下表。](docs/figures/pipeline.png?v=f4a8edb)](docs/figures/pipeline.png)
+[![同一段语音驱动情感和口型，单张人像提供几何与外观。主方法学习时序跨模态迁移，右下角为候选的自适应分区融合。](docs/figures/pipeline.png?v=temporal-v3)](docs/figures/pipeline.png)
 
-**图 1　C-MET-PT 的拟议架构。** 实线表示推理数据流，红色虚线表示训练监督。雪花和火焰分别标记计划冻结与训练的模块。图中波形、关键点和人像均为示意，张量形状来自默认配置与设计推导。
+**图 1　C-MET-PT 的拟议架构。** (a) 三条推理分支与固定权重融合。(b) Temporal C-MET 的训练与预测。(c) 候选分区策略，蓝色越深表示权重越大。红色虚线仅用于训练，雪花和火焰分别标记拟冻结和拟训练的模块。图中人像及视频帧为 AI 合成示意，波形、点位和权重未取自实验。
 
-[中文 PNG](docs/figures/pipeline.png) · [中文 SVG](docs/figures/pipeline.svg) · [English PNG](docs/figures/pipeline-en.png) · [English SVG](docs/figures/pipeline-en.svg) · [公式与源码接口](temporal_cmet_pctalk_research/technical_pipeline.md)
+[中文 PNG](docs/figures/pipeline.png) · [中文 SVG](docs/figures/pipeline.svg) · [English PNG](docs/figures/pipeline-en.png) · [English SVG](docs/figures/pipeline-en.svg) · [论文用 PDF](docs/figures/pipeline-en.pdf) · [公式与源码接口](temporal_cmet_pctalk_research/technical_pipeline.md)
 
 <details>
 <summary>展开英文版架构图 · View the pipeline in English</summary>
 
-[![Audio predicts emotion offsets and Lip predicts articulation from the same speech. Video extracts motion and appearance from a portrait. LivePortrait renders the fused motion.](docs/figures/pipeline-en.png?v=f4a8edb)](docs/figures/pipeline-en.png)
+[![Speech drives emotion and lip motion. A portrait supplies geometry and appearance. The main experiment uses fixed fusion. Adaptive weighting is optional.](docs/figures/pipeline-en.png?v=temporal-v3)](docs/figures/pipeline-en.pdf)
 
-**Figure 1. Proposed C-MET-PT architecture.** Solid arrows show inference. Dashed red arrows indicate training supervision. Snowflakes and flames mark modules planned for freezing and training, respectively.
+**Figure 1. Proposed C-MET-PT architecture.** (a) Inference uses a single utterance, a portrait and fixed regional weights. (b) Training aligns speech with paired facial motion. (c) Adaptive weights are an optional ablation. The portraits and output frames are synthetic illustrations.
 
 </details>
 
 | 分支 | 输入与处理 | 输出与去向 |
 | --- | --- | --- |
-| **(a) Audio · 情感** | 冻结 emotion2vec，将语音特征按时间戳对齐到 T 帧。拟改造 [C-MET](https://github.com/ChanHyeok-Choi/C-MET)，让时序 Transformer 利用局部上下文预测表情变化。 | 每帧 21 个三维点的情感残差，送到 (d) 做区域加权与尺度归一化。 |
-| **(b) Lip · 发音** | [PC-Talk](https://github.com/BQ-Wang0511/PC-Talk) 从同一语音的 80 × 16 梅尔谱窗口提取每帧 512 维特征。LAC 结合风格码自回归预测，参考唇点用于可选细化。 | 每帧 6 个三维唇点的形变，写入 (c) 的模板，保留其余点。 |
-| **(c) Video · 身份与运动** | 从单张人像提取几何、姿态、基础表情和三维外观。把运动模板扩展到 T 帧。 | 更新后的表情参与融合，原图外观和源关键点直接送到渲染器。 |
+| **Audio · 情感** | 冻结 emotion2vec，把语音特征对齐到 LAC 的 T 个时间戳。借鉴 [C-MET](https://github.com/ChanHyeok-Choi/C-MET) 的视听对齐方法，用时序 Transformer 根据语音上下文预测表情变化。 | 每帧 21 个三维点的情感残差，经固定权重 M 加权和尺度归一化后叠加到口型模板上。 |
+| **Lip · 发音** | [PC-Talk](https://github.com/BQ-Wang0511/PC-Talk) 从同一语音的 80 × 16 梅尔谱窗口提取每帧 512 维特征。LAC 结合风格码自回归预测。 | 每帧 6 个三维唇点的形变，写入运动模板一次，保留其余点。 |
+| **Video · 身份与运动** | 从单张人像提取几何、姿态、基础表情和外观，把运动模板扩展到 T 帧。 | 融合后的驱动点与原始源点、外观特征一起送入 LivePortrait，逐帧渲染并配回原音轨。 |
 
-**(d) 融合与渲染。** 在已写入口型的模板上叠加情感残差，计算驱动关键点。LivePortrait 估计稠密变形与遮挡，再通过 SPADE 解码并配回原音轨。唇部运动只写入一次。
+**(b) 主方法怎么验证？** 训练时对齐同一时间窗内的语音和情感运动表征，并监督形变量及其帧间变化。推理时情感分支只读语音。先与动态 EMC、普通时序回归比较，再移除视听对比损失，检验跨模态对齐的贡献。若监督仅来自 EMC 差分，结论限于拟合教师的能力。
 
-**(e) 仅训练时。** 候选监督来自同一语音下 EMC 的情感与中性预测之差，或经过解耦验证的真实运动。视觉表征用于视听对比学习，运动目标用于形变回归与时序约束。推理只需要人像和原语音。
+**(c) 何时验证候选方案？** 如果固定权重下出现可复现的唇音同步退化，保持情感预测和口型不变，只把固定权重 M 换成随时间变化的 W(t)。同时检查情感跟随和唇音同步，防止单靠减弱表情换取口型改善。
 
 ## 三个人如何开始
 

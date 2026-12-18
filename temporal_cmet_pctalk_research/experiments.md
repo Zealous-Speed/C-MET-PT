@@ -23,9 +23,12 @@ Extract features and evaluate a lightweight temporal predictor. Treat clip label
 ## E5 — Temporal C-MET
 Only after E4 succeeds: build aligned pairs, train visual/audio tokenizers and temporal model, use speaker-disjoint splits, and compare with a generic temporal regressor.
 
-## E6 — Fusion and ablation
-Compare fixed EMC, manual dynamic EMC, lightweight temporal predictor, generic regressor, proposed C-MET, and C-MET+adapter if feasible.
+## E6 — Main test under fixed fusion
+Compare fixed EMC, manual dynamic EMC, audio-predicted dynamic EMC, direct temporal regression and Temporal C-MET. Keep speaker splits, LAC output, fusion weights and rendering identical. Retrain the same Temporal C-MET audio predictor without contrastive alignment under a matched training budget to isolate the effect of the visual supervision. Include original C-MET with an adapter if feasible.
 
 Metrics: audio-visual emotion agreement, trajectory agreement where labels exist, AU behavior, deformation error where valid targets exist, lip-sync, identity consistency, temporal stability/flicker, and runtime.
 
 Success requires measurable improvement over a generic temporal regressor without materially degrading lip-sync or identity.
+
+## Optional follow-up — Adaptive regional fusion
+If fixed fusion repeatedly degrades lip sync against LAC alone, cache the predicted motion and change only the fusion weights. Compare full-face, upper-face, fixed regional and time-varying regional weights at comparable expression strength. Report both lip sync and emotion tracking. This follow-up is independent of the E6 conclusion.
